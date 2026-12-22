@@ -1,0 +1,6 @@
+const CACHE='noctune-shell-v2';
+const SHELL=['./','./index.html'];
+const TRANSFORMERS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL);try{const response=await fetch(TRANSFORMERS,{mode:'cors'});if(response.ok)await cache.put(TRANSFORMERS,response)}catch(e){}await self.skipWaiting()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('noctune-shell-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
+self.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin&&request.url!==TRANSFORMERS)return;event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok&&(url.origin===self.location.origin||request.url===TRANSFORMERS))cache.put(request,response.clone());return response}catch(error){if(cached)return cached;throw error}})())});
