@@ -1,87 +1,42 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111C3C">
-<title>Noctune — reproductor musical</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Noctune — Música</title>
 <style>
-:root{--bg:#111c3c;--panel:#19284d;--panel2:#22345f;--line:#ffffff14;--muted:#9baaca;--text:#f5f7ff;--blue:#76aaff;--accent:#4f8df5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
-.app{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr);grid-template-rows:1fr 94px}
-.sidebar{padding:25px 18px;border-right:1px solid var(--line);grid-row:1/3;background:#0e1834}
-.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:800;letter-spacing:1px;padding:5px 10px 30px}
-.moonmark{width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#b9ddff,#538df0);position:relative;box-shadow:0 0 22px #5c9dff55}
-.moonmark:after{content:"";position:absolute;width:27px;height:27px;right:-2px;top:-3px;border-radius:50%;background:#0e1834}
-.navlabel{font-size:10px;letter-spacing:1.6px;color:#7285ac;padding:13px 12px 8px}
-.navbtn{display:flex;align-items:center;gap:13px;width:100%;padding:12px;border-radius:12px;background:transparent;text-align:left;color:#aebbd6;margin:2px 0}
-.navbtn.active,.navbtn:hover{background:#263a68;color:white}.navbtn span{width:20px;text-align:center;color:#91baff}
-.sidebar-bottom{margin-top:28px;padding:14px;border:1px solid var(--line);border-radius:15px;color:var(--muted);font-size:12px;line-height:1.5}
-.apk{display:block;text-align:center;background:linear-gradient(120deg,#3978ed,#6aaeff);color:white;text-decoration:none;font-weight:800;padding:12px;border-radius:12px;margin-top:13px;box-shadow:0 8px 24px #3978ed30}
-.main{padding:26px clamp(18px,4vw,52px) 28px;min-width:0;overflow:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}
-.greeting small{color:var(--muted)}h1{font-size:clamp(25px,4vw,34px);margin:5px 0 0;letter-spacing:-.7px}
-.topright{display:flex;align-items:center;gap:10px}.search{width:min(250px,36vw);background:#1b2b52;border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:white;outline:none}.search:focus{border-color:#6ea7ff}
-.apk-small{background:#eaf2ff;color:#173363;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:800;font-size:13px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 13px}.sectionhead h2{font-size:18px;margin:0}.hint{color:var(--muted);font-size:12px}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#243e70,#1a2b51 65%,#172544);border:1px solid #ffffff16;border-radius:20px;padding:24px 27px;overflow:hidden}
-.hero p{color:#b9c9e6;margin:7px 0 0;font-size:13px}.hero strong{font-size:20px}.orb{width:104px;height:104px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 32%,#e2f3ff 0 5%,#a6d5ff 6% 19%,#5b91d7 20% 42%,#233f71 65%);box-shadow:0 0 38px #75aaff55}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:8px 15px;border-radius:20px;background:#1b2a4d;color:#9fb0cf;font-size:12px}.tab.active{background:#eaf2ff;color:#1b3768;font-weight:700}
-.songlist{background:#182747;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.songrow{display:grid;grid-template-columns:34px minmax(0,1fr) 70px;align-items:center;gap:12px;padding:11px 15px;border-bottom:1px solid var(--line)}.songrow:last-child{border:0}.songrow:hover{background:#ffffff08}
-.cover{width:34px;height:34px;border-radius:8px;background:linear-gradient(145deg,#4774b4,#a4cfff);display:grid;place-items:center;color:#17345e;font-size:15px}
-.songname{font-weight:650;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:11px;color:var(--muted);margin-top:2px}.duration{text-align:right;color:var(--muted);font-size:11px}
-.empty{padding:27px;text-align:center;color:var(--muted);font-size:13px}.empty button{margin-top:12px;background:#eaf2ff;color:#1b3768;padding:10px 15px;border-radius:10px;font-weight:700}
-.player{grid-column:2;background:#0d1731;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(150px,1fr) minmax(220px,1.4fr) minmax(120px,1fr);align-items:center;gap:20px;padding:13px 25px}
-.now{display:flex;align-items:center;gap:11px;min-width:0}.now .cover{width:46px;height:46px;border-radius:11px;flex:none}.nowtext{min-width:0}.nowtext b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nowtext small{color:var(--muted);font-size:10px}
-.controls{display:flex;align-items:center;justify-content:center;gap:17px}.control{background:transparent;color:#b9c9e6;font-size:17px}.control.play{width:38px;height:38px;border-radius:50%;background:#eaf2ff;color:#193765;font-size:15px}
-.timeline{display:flex;align-items:center;gap:9px;margin-top:7px;color:#8ea2c5;font-size:9px}.timeline input{width:100%;accent-color:#79aaff}
-.volume{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#9fb1d0}.volume input{width:85px;accent-color:#79aaff}
+:root{--bg:#080b12;--panel:#111722;--line:#ffffff12;--muted:#8d98a9;--text:#f4f6fb;--blue:#2685f5;--blue2:#65b5ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--text);font:14px Roboto,Arial,system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{height:100dvh;max-width:920px;margin:auto;display:grid;grid-template-rows:58px 48px 48px minmax(0,1fr) 76px;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 20px}.brand{font-size:25px;font-weight:750;letter-spacing:-.8px}.brand span{color:var(--blue2)}.top-actions{display:flex;align-items:center;gap:10px}.search{width:min(220px,35vw);background:#171d28;border:1px solid var(--line);border-radius:22px;padding:9px 13px;color:white;outline:none}.search:focus{border-color:var(--blue)}.apk{background:var(--blue);color:white;text-decoration:none;font-weight:750;padding:9px 17px;border-radius:22px;font-size:12px}
+.tabs{display:flex;align-items:center;gap:24px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{height:100%;position:relative;flex:none;background:none;color:#9ca6b7;font-size:14px;padding:0 2px}.tab.active{color:white;font-weight:700}.tab.active:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:var(--blue)}
+.tools{display:flex;align-items:center;justify-content:space-between;padding:0 20px;color:#aab4c4}.tool-left,.tool-right{display:flex;align-items:center;gap:18px}.tool{background:none;color:inherit;font-size:18px;padding:6px}.tool-label{font-size:12px}.add{font-size:12px;color:var(--blue2);background:none;font-weight:700}
+.library{min-height:0;overflow:auto;padding:0 12px 8px;overscroll-behavior:contain}.songrow{display:grid;grid-template-columns:48px minmax(0,1fr) 32px;align-items:center;gap:13px;padding:8px;border-radius:12px;min-height:64px}.songrow:active,.songrow:hover{background:#ffffff0b}.cover{width:48px;height:48px;border-radius:10px;background:#202a38;display:grid;place-items:center;color:#a8b4c6;font-size:21px;overflow:hidden}.songname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more{background:none;color:#9ba6b7;font-size:20px}.empty{height:100%;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);gap:12px}.empty button{background:var(--blue);padding:11px 18px;border-radius:22px;font-weight:700;color:white}
+.mini{border-top:1px solid var(--line);background:#111722;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 3px;align-items:center;padding:8px 16px 0;gap:0 14px}.now{display:flex;align-items:center;gap:11px;min-width:0}.now .cover{width:43px;height:43px;flex:none;border-radius:8px}.nowtext{min-width:0}.nowtext b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nowtext small{font-size:10px;color:var(--muted)}.controls{display:flex;align-items:center;gap:16px}.control{background:none;color:#dce3ed;font-size:19px;padding:7px}.control.play{width:37px;height:37px;border-radius:50%;background:white;color:#111722;font-size:15px}.progress{grid-column:1/3;width:100%;height:3px;accent-color:var(--blue);margin:0;display:block}
 .fileinput{display:none}
-@media(max-width:760px){.app{grid-template-columns:68px minmax(0,1fr);grid-template-rows:1fr 105px}.sidebar{padding:18px 9px}.brand{padding:5px 7px 28px;font-size:0}.moonmark{width:32px;height:32px}.navlabel,.navbtn .txt,.sidebar-bottom{display:none}.navbtn{justify-content:center;padding:13px 4px}.navbtn span{font-size:18px}.player{grid-column:1/3;grid-template-columns:1fr auto;gap:8px;padding:10px 13px}.controls{grid-column:2;grid-row:1}.volume{display:none}.now{grid-column:1;grid-row:1}.timeline{grid-column:1/3;margin-top:-4px}.main{padding:20px 15px}.top{align-items:flex-start}.search{width:125px}.hero{padding:18px}.orb{width:68px;height:68px}.apk-small{padding:10px}.songrow{grid-template-columns:34px minmax(0,1fr) 42px}}
+@media(min-width:700px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}.library{padding-left:22px;padding-right:22px}.songrow{min-height:68px}.cover{width:50px;height:50px}}
+@media(max-width:480px){.top{padding:0 15px}.brand{font-size:23px}.tabs{gap:21px;padding:0 16px}.tools{padding:0 15px}.tool-right{gap:10px}.tool-label{font-size:11px}.search{width:118px;padding:8px 10px;font-size:12px}.apk{padding:9px 13px}.songrow{grid-template-columns:46px minmax(0,1fr) 24px;gap:11px;padding:7px 4px}.cover{width:45px;height:45px}.mini{padding-left:12px;padding-right:12px}.controls{gap:9px}}
 </style>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar">
-<div class="brand"><i class="moonmark"></i>NOCTUNE</div>
-<div class="navlabel">BIBLIOTECA</div>
-<button class="navbtn active" data-view="Canciones"><span>♫</span><b class="txt">Canciones</b></button>
-<button class="navbtn" data-view="Álbumes"><span>▦</span><b class="txt">Álbumes</b></button>
-<button class="navbtn" data-view="Artistas"><span>♙</span><b class="txt">Artistas</b></button>
-<button class="navbtn" data-view="Carpetas"><span>▤</span><b class="txt">Carpetas</b></button>
-<div class="sidebar-bottom">Tu música, tu espacio.<br>Reproduce archivos directamente desde tu dispositivo.<a class="apk" href="https://github.com/kennyproski-svg/.Noctune/releases">APK ↗</a></div>
-</aside>
-<main class="main">
-<div class="top"><div class="greeting"><small>Tu biblioteca musical</small><h1 id="viewTitle">Canciones</h1></div><div class="topright"><input class="search" id="search" placeholder="Buscar música…" aria-label="Buscar música"><a class="apk-small" href="https://github.com/kennyproski-svg/.Noctune/releases">APK</a></div></div>
-<section class="hero"><div><strong>Tu música, a tu manera.</strong><p>Escucha las canciones guardadas en tu dispositivo.</p></div><div class="orb"></div></section>
-<div class="sectionhead"><h2 id="listTitle">Todas las canciones</h2><span class="hint" id="count">0 canciones</span></div>
-<div class="tabs"><button class="tab active" id="allTab">Todas</button><button class="tab" id="addTab">＋ Añadir música</button></div>
-<input class="fileinput" id="files" type="file" accept="audio/*" multiple>
-<div class="songlist" id="songlist"><div class="empty">Todavía no has añadido canciones.<br>Selecciona archivos de audio de tu dispositivo.<br><button id="emptyAdd">Añadir canciones</button></div></div>
-</main>
-<footer class="player">
-<div class="now"><div class="cover">♫</div><div class="nowtext"><b id="currentTitle">Nada reproduciéndose</b><small id="currentArtist">Añade tu música para comenzar</small></div></div>
-<div><div class="controls"><button class="control" id="prev" aria-label="Anterior">|◀</button><button class="control play" id="toggle" aria-label="Reproducir">▶</button><button class="control" id="next" aria-label="Siguiente">▶|</button></div><div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div></div>
-<div class="volume"><span>♪</span><input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div>
-</footer>
+<header class="top"><div class="brand">noct<span>une</span></div><div class="top-actions"><input class="search" id="search" placeholder="Buscar música" aria-label="Buscar música"><a class="apk" href="https://github.com/kennyproski-svg/.Noctune/releases">APK ↗</a></div></header>
+<nav class="tabs"><button class="tab active" data-view="Canciones">Canciones</button><button class="tab" data-view="Playlists">Playlists</button><button class="tab" data-view="Carpetas">Carpetas</button><button class="tab" data-view="Álbumes">Álbumes</button><button class="tab" data-view="Artistas">Artistas</button></nav>
+<section class="tools"><div class="tool-left"><button class="tool" id="playAll" title="Reproducir">▷</button><button class="tool" id="shuffle" title="Aleatorio">⤨</button></div><div class="tool-right"><button class="add" id="add">＋ Añadir música</button><span class="tool-label" id="count">0 canciones</span></div></section>
+<main class="library" id="songlist"><div class="empty">Tu biblioteca está vacía.<button id="emptyAdd">Añadir canciones</button></div></main>
+<footer class="mini"><div class="now"><div class="cover">♫</div><div class="nowtext"><b id="currentTitle">Nada reproduciéndose</b><small id="currentArtist">Noctune · Reproductor web</small></div></div><div class="controls"><button class="control" id="prev" aria-label="Anterior">|◀</button><button class="control play" id="toggle" aria-label="Reproducir">▶</button><button class="control" id="next" aria-label="Siguiente">▶|</button></div><input class="progress" id="seek" type="range" min="0" max="100" value="0" aria-label="Progreso de reproducción"></footer>
 </div>
-<audio id="audio"></audio>
+<input class="fileinput" id="files" type="file" accept="audio/*" multiple><audio id="audio"></audio>
 <script>
-const audio=document.getElementById('audio'), filesInput=document.getElementById('files'), list=document.getElementById('songlist');
-let songs=[],current=-1,view='Canciones';
+const audio=document.getElementById('audio'),filesInput=document.getElementById('files'),list=document.getElementById('songlist');let songs=[],current=-1;
 const $=id=>document.getElementById(id);
-function time(s){if(!isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
-function addFiles(fileList){for(const file of fileList){if(!file.type.startsWith('audio/'))continue;songs.push({file,url:URL.createObjectURL(file),name:file.name.replace(/\.[^.]+$/,''),artist:'Archivo local'});}render();if(current<0&&songs.length)play(0)}
-function render(){const q=$('search').value.toLowerCase();const visible=songs.map((s,i)=>({...s,i})).filter(s=>s.name.toLowerCase().includes(q));$('count').textContent=visible.length+' canciones';if(!visible.length){list.innerHTML='<div class="empty">No hay canciones para mostrar.<br><button id="emptyAdd">Añadir canciones</button></div>';const b=$('emptyAdd');if(b)b.onclick=()=>filesInput.click();return}list.innerHTML=visible.map(s=>'<div class="songrow" data-index="'+s.i+'"><div class="cover">♫</div><div><div class="songname">'+escapeHtml(s.name)+'</div><div class="artist">Archivo local</div></div><div class="duration">'+(s.i===current&&isFinite(audio.duration)?time(audio.duration):'▶')+'</div></div>').join('');list.querySelectorAll('.songrow').forEach(row=>row.onclick=()=>play(Number(row.dataset.index)))}
 function escapeHtml(v){return v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function play(i){if(!songs[i])return;current=i;audio.src=songs[i].url;audio.play().catch(()=>{});$('currentTitle').textContent=songs[i].name;$('currentArtist').textContent='Archivo local';$('toggle').textContent='Ⅱ';render()}
+function addFiles(items){for(const file of items){if(!file.type.startsWith('audio/'))continue;songs.push({file,url:URL.createObjectURL(file),name:file.name.replace(/\.[^.]+$/,'')})}render();if(current<0&&songs.length)play(0)}
+function render(){const q=$('search').value.toLowerCase(),shown=songs.map((s,i)=>({...s,i})).filter(s=>s.name.toLowerCase().includes(q));$('count').textContent=shown.length+' canciones';if(!shown.length){list.innerHTML='<div class="empty">No hay canciones para mostrar.<button id="emptyAdd">Añadir canciones</button></div>';const b=$('emptyAdd');if(b)b.onclick=()=>filesInput.click();return}list.innerHTML=shown.map(s=>'<div class="songrow" data-i="'+s.i+'"><div class="cover">♫</div><div><div class="songname">'+escapeHtml(s.name)+'</div><div class="artist">Archivo local</div></div><button class="more" aria-label="Reproducir">⋮</button></div>').join('');list.querySelectorAll('.songrow').forEach(row=>row.onclick=()=>play(Number(row.dataset.i)))}
+function play(i){if(!songs[i])return;current=i;audio.src=songs[i].url;audio.play().catch(()=>{});$('currentTitle').textContent=songs[i].name;$('currentArtist').textContent='Archivo local';$('toggle').textContent='Ⅱ';}
 function toggle(){if(current<0){filesInput.click();return}if(audio.paused){audio.play();$('toggle').textContent='Ⅱ'}else{audio.pause();$('toggle').textContent='▶'}}
-$('addTab').onclick=$('emptyAdd').onclick=()=>filesInput.click();filesInput.onchange=e=>addFiles(e.target.files);$('search').oninput=render;$('toggle').onclick=toggle;
-$('prev').onclick=()=>{if(songs.length)play((current-1+songs.length)%songs.length)};$('next').onclick=()=>{if(songs.length)play((current+1)%songs.length)};
-$('vol').oninput=e=>audio.volume=Number(e.target.value);audio.volume=.8;
-audio.ontimeupdate=()=>{$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0;$('elapsed').textContent=time(audio.currentTime);$('duration').textContent=time(audio.duration)};
-$('seek').oninput=e=>{if(audio.duration)audio.currentTime=Number(e.target.value)/100*audio.duration};audio.onended=()=>{if(songs.length)play((current+1)%songs.length)};
-document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');view=b.dataset.view;$('viewTitle').textContent=view;$('listTitle').textContent=view==='Canciones'?'Todas las canciones':view+' · próximamente'});
+$('add').onclick=$('emptyAdd').onclick=()=>filesInput.click();filesInput.onchange=e=>addFiles(e.target.files);$('search').oninput=render;$('toggle').onclick=toggle;$('playAll').onclick=()=>songs.length&&play(current<0?0:current);$('prev').onclick=()=>songs.length&&play((current-1+songs.length)%songs.length);$('next').onclick=()=>songs.length&&play((current+1)%songs.length);$('shuffle').onclick=()=>songs.length&&play(Math.floor(Math.random()*songs.length));
+$('seek').oninput=e=>{if(audio.duration)audio.currentTime=Number(e.target.value)/100*audio.duration};audio.ontimeupdate=()=>{$('seek').value=audio.duration?audio.currentTime/audio.duration*100:0};audio.onended=()=>songs.length&&play((current+1)%songs.length);
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.view!=='Canciones'){list.innerHTML='<div class="empty">'+b.dataset.view+' aparecerá aquí cuando haya contenido disponible.</div>'}else render()});
 </script>
 </body></html>
