@@ -1,0 +1,13 @@
+{
+  "appId": "com.noctune.player",
+  "appName": "Noctune",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
