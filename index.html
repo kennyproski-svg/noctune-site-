@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="description" content="Noctune Web 3.2: escucha y organiza tu música directamente desde el navegador."><title>Noctune Web 3.2 — Música</title>
+<meta name="theme-color" content="#080b12"><meta name="description" content="Noctune Web 3.4: escucha y organiza tu música directamente desde el navegador."><title>Noctune Web 3.4 — Música</title>
 <style>
 :root{--bg:#080b12;--panel:#111722;--panel2:#171f2c;--line:#ffffff12;--muted:#8d98a9;--text:#f4f6fb;--blue:#2685f5;--blue2:#65b5ff}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--text);font:14px Roboto,Arial,system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
@@ -166,5 +166,93 @@ async function restoreLibrary(){try{const db=await openLibraryDB(),tx=db.transac
 restoreLibrary();
 
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+
+<script>
+/* Noctune Web 3.4 — adaptación de biblioteca y controles del APK al navegador */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let activeCollection=null, sortMode=localStorage.getItem('noctune-sort')||'title';
+ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const getKey=s=>songKey(s);
+ const getFav=()=>favorites;
+ const getHistory=()=>history;
+ const setView=name=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));activeCollection=null;render()};
+ function groupSongs(field,query){
+  const map=new Map();
+  songs.forEach((s,i)=>{const name=(s[field]||'Desconocido').trim()||'Desconocido';if(!map.has(name))map.set(name,[]);map.get(name).push(i)});
+  return [...map.entries()].filter(([name])=>name.toLocaleLowerCase().includes(query)).sort((a,b)=>a[0].localeCompare(b[0],'es'));
+ }
+ function row(i,sub=''){
+  const s=songs[i];if(!s)return '';
+  return '<div class="songrow" data-song="'+i+'"><div class="cover">'+coverMarkup(s)+'</div><div class="song-meta"><div class="songname">'+esc(s.title)+'</div><div class="artist">'+esc(sub||s.artist||'Archivo local')+'</div></div><button class="more" data-more-web="'+i+'" aria-label="Opciones">⋮</button></div>';
+ }
+ function groupRow(name,count,kind){return '<div class="songrow collection-row" data-collection="'+esc(name)+'" data-kind="'+kind+'"><div class="cover">'+(kind==='Álbumes'?'▤':'♬')+'</div><div><div class="songname">'+esc(name)+'</div><div class="artist">'+count+' canciones</div></div><span class="more">›</span></div>'}
+ function renderWeb(){
+  const q=$('search').value.trim().toLocaleLowerCase(), view=document.querySelector('.tab.active')?.dataset.view||'Canciones';
+  let ids=songs.map((s,i)=>i);
+  if(activeCollection){ids=ids.filter(i=>String(songs[i][activeCollection.field]||'Desconocido')===activeCollection.name)}
+  if(view==='Favoritos')ids=ids.filter(i=>favorites.has(getKey(songs[i])));
+  if(view==='Escuchadas recientemente')ids=history.map(h=>songs.findIndex(s=>getKey(s)===h.key)).filter(i=>i>=0);
+  if(view==='Playlists'){
+   const names=Object.keys(playlists).sort((a,b)=>a.localeCompare(b,'es'));
+   $('count').textContent=names.length+' playlists';
+   list.innerHTML=names.length?'<div class="section-title">Tus playlists</div>'+names.map(n=>'<div class="songrow" data-playlist-web="'+esc(n)+'"><div class="cover">♫</div><div><div class="songname">'+esc(n)+'</div><div class="artist">'+(playlists[n]||[]).length+' canciones</div></div><button class="more" data-delete-playlist="'+esc(n)+'">⋮</button></div>').join(''):'<div class="empty"><div class="note">♫</div>No tienes playlists todavía.<p>Abre las opciones de una canción para crear una.</p></div>';
+   return;
+  }
+  if(view==='Carpetas'){
+   const groups=new Map();ids.forEach(i=>{const f=songs[i].file,p=f.webkitRelativePath||f.name,folder=p.includes('/')?p.split('/').slice(0,-1).join('/'):'Archivos añadidos';if(!groups.has(folder))groups.set(folder,[]);groups.get(folder).push(i)});
+   $('count').textContent=groups.size+' carpetas';list.innerHTML=groups.size?'<div class="section-title">Carpetas de música</div>'+[...groups].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,a])=>groupRow(n,a.length,'Carpetas')).join(''):'<div class="empty">Añade una carpeta para verla aquí.</div>';return;
+  }
+  if(view==='Álbumes'||view==='Artistas'){
+   const field=view==='Álbumes'?'album':'artist',groups=groupSongs(field,q);
+   $('count').textContent=groups.length+' '+view.toLocaleLowerCase();
+   list.innerHTML=groups.length?'<div class="section-title">'+view+'</div>'+groups.map(([n,a])=>groupRow(n,a.length,view)).join(''):'<div class="empty">No hay '+view.toLocaleLowerCase()+' para mostrar.</div>';return;
+  }
+  if(view==='Escuchadas recientemente')ids=ids.slice(0,80);
+  ids=ids.filter(i=>{const s=songs[i];return (s.title+' '+s.artist+' '+s.album).toLocaleLowerCase().includes(q)});
+  if(sortMode==='title')ids.sort((a,b)=>songs[a].title.localeCompare(songs[b].title,'es'));
+  if(sortMode==='artist')ids.sort((a,b)=>(songs[a].artist||'').localeCompare(songs[b].artist||'','es'));
+  if(sortMode==='album')ids.sort((a,b)=>(songs[a].album||'').localeCompare(songs[b].album||'','es'));
+  if(sortMode==='recent')ids.sort((a,b)=>(history.findIndex(h=>h.key===getKey(songs[a]))<0?999:history.findIndex(h=>h.key===getKey(songs[a])))-(history.findIndex(h=>h.key===getKey(songs[b]))<0?999:history.findIndex(h=>h.key===getKey(songs[b]))));
+  $('count').textContent=ids.length+(view==='Escuchadas recientemente'?' reproducciones':view==='Favoritos'?' favoritos':' canciones');
+  list.innerHTML=ids.length?'<div class="section-title">'+(activeCollection?esc(activeCollection.name):view)+'</div>'+ids.map(i=>row(i)).join(''):'<div class="empty"><div class="note">♫</div>'+(view==='Favoritos'?'Aún no tienes favoritos.':view==='Escuchadas recientemente'?'Aún no has escuchado canciones.':songs.length?'No se encontraron canciones.':'Tu biblioteca está vacía.')+'<button id="emptyAddWeb">＋ Añadir música</button></div>';
+  const add=$('emptyAddWeb');if(add)add.onclick=()=>filesInput.click();
+ }
+ render=renderWeb;
+ function showSongOptions(i){
+  const s=songs[i];if(!s)return;
+  panel('Opciones de canción','<p><b>'+esc(s.title)+'</b><br>'+esc(s.artist||'Archivo local')+'</p><div class="feature-actions"><button id="webPlay">▶ Reproducir</button><button id="webNext">⏭ Reproducir después</button><button id="webQueue">＋ Añadir a cola</button><button class="secondary" id="webFav">'+(favorites.has(getKey(s))?'♥ Quitar de favoritos':'♡ Añadir a favoritos')+'</button><button class="secondary" id="webPlaylist">＋ Añadir a playlist</button><button class="secondary" id="webRemove">Quitar de biblioteca</button></div>');
+  $('webPlay').onclick=()=>{play(i);closePanel()};
+  $('webNext').onclick=()=>{queue.unshift(getKey(s));closePanel();panel('Cola','<p>'+esc(s.title)+' se reproducirá después de la canción actual.</p>')};
+  $('webQueue').onclick=()=>{queue.push(getKey(s));closePanel();panel('Cola','<p>'+esc(s.title)+' se añadió a la cola.</p>')};
+  $('webFav').onclick=()=>{favorites.has(getKey(s))?favorites.delete(getKey(s)):favorites.add(getKey(s));persistFavs();closePanel();render()};
+  $('webPlaylist').onclick=()=>{const names=Object.keys(playlists);panel('Añadir a playlist','<div class="feature-list">'+names.map(n=>'<button class="action" data-pick-pl="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div><input id="webNewPl" placeholder="Nueva playlist"><div class="feature-actions"><button id="webCreatePl">Crear playlist</button></div>');featureBody.querySelectorAll('[data-pick-pl]').forEach(b=>b.onclick=()=>{const n=b.dataset.pickPl;playlists[n]=playlists[n]||[];if(!playlists[n].includes(getKey(s)))playlists[n].push(getKey(s));save('noctune-playlists',playlists);closePanel()});$('webCreatePl').onclick=()=>{const n=$('webNewPl').value.trim();if(!n)return;playlists[n]=[...(playlists[n]||[]),getKey(s)];save('noctune-playlists',playlists);closePanel();render()}};
+  $('webRemove').onclick=()=>{if(!confirm('Quitar esta canción de la biblioteca web? El archivo original no se borrará.'))return;const [gone]=songs.splice(i,1);if(gone.url)URL.revokeObjectURL(gone.url);favorites.delete(getKey(gone));persistFavs();if(current===i){audio.pause();current=-1;audio.removeAttribute('src');updatePlayer()}else if(current>i)current--;history=history.filter(h=>h.key!==getKey(gone));save('noctune-history',history);closePanel();render()};
+ }
+ list.addEventListener('click',e=>{
+  const more=e.target.closest('[data-more-web]');if(more){e.stopPropagation();showSongOptions(Number(more.dataset.moreWeb));return}
+  const pl=e.target.closest('[data-playlist-web]');if(pl){const name=pl.dataset.playlistWeb,keys=playlists[name]||[];const matches=keys.map(k=>songs.findIndex(s=>getKey(s)===k)).filter(i=>i>=0);panel(name,'<div class="feature-list">'+(matches.map(i=>'<button class="action" data-play-pl-song="'+i+'">'+esc(songs[i].title)+' · '+esc(songs[i].artist)+'</button>').join('')||'<p>Esta playlist no tiene canciones disponibles. Vuelve a añadir los archivos.</p>')+'</div><div class="feature-actions"><button class="secondary" id="renameOrDeletePl">Eliminar playlist</button></div>');featureBody.querySelectorAll('[data-play-pl-song]').forEach(b=>b.onclick=()=>{play(Number(b.dataset.playPlSong));closePanel()});$('renameOrDeletePl').onclick=()=>{if(confirm('Eliminar la playlist '+name+'?')){delete playlists[name];save('noctune-playlists',playlists);closePanel();render()}};return}
+  const del=e.target.closest('[data-delete-playlist]');if(del){e.stopPropagation();const n=del.dataset.deletePlaylist;if(confirm('Eliminar playlist '+n+'?')){delete playlists[n];save('noctune-playlists',playlists);render()}return}
+  const collection=e.target.closest('[data-collection]');if(collection){const kind=collection.dataset.kind,name=collection.dataset.collection;if(kind==='Carpetas'){const ids=songs.map((s,i)=>({s,i})).filter(x=>(x.s.file.webkitRelativePath||x.s.file.name).split('/').slice(0,-1).join('/')===name).map(x=>x.i);panel(name,'<div class="feature-list">'+ids.map(i=>'<button class="action" data-folder-song="'+i+'">'+esc(songs[i].title)+'</button>').join('')+'</div>');featureBody.querySelectorAll('[data-folder-song]').forEach(b=>b.onclick=()=>{play(Number(b.dataset.folderSong));closePanel()});return}
+   activeCollection={field:kind==='Álbumes'?'album':'artist',name};setView('Canciones');return}
+  const song=e.target.closest('[data-song]');if(song)play(Number(song.dataset.song));
+ });
+ const oldPlayWeb=play;
+ play=function(i){oldPlayWeb(i);const s=songs[i];if(s){history=history.filter(h=>h.key!==getKey(s));history.unshift({key:getKey(s),title:s.title,artist:s.artist,playedAt:Date.now()});history=history.slice(0,100);save('noctune-history',history)}};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+ $('search').addEventListener('input',()=>render());
+ $('addFolder').onclick=()=>filesInput===null?null:$('folderFiles').click();
+ $('sortBtn')?.addEventListener('click',()=>panel('Ordenar biblioteca','<p>Elige cómo ordenar tus canciones.</p><div class="feature-actions"><button data-sort="title">Título</button><button data-sort="artist">Artista</button><button data-sort="album">Álbum</button><button data-sort="recent">Más recientes</button></div>'));
+ featureBody.addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(b){sortMode=b.dataset.sort;localStorage.setItem('noctune-sort',sortMode);closePanel();render()}});
+ $('queueBtn').onclick=()=>{panel('Cola de reproducción','<div class="feature-list">'+(queue.map((k,i)=>{const s=songs.find(x=>getKey(x)===k);return s?'<div class="feature-item"><span>'+esc(s.title)+'</span><button class="secondary" data-qremove="'+i+'">Quitar</button></div>':''}).join('')||'<p>La cola está vacía.</p>')+'</div>');featureBody.querySelectorAll('[data-qremove]').forEach(b=>b.onclick=()=>{queue.splice(Number(b.dataset.qremove),1);$('queueBtn').click()})};
+ const oldStepWeb=step;
+ step=function(n){if(n>0&&queue.length){const key=queue.shift(),idx=songs.findIndex(s=>getKey(s)===key);if(idx>=0){play(idx);return}}oldStepWeb(n)};
+ $('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('on',repeat);$('repeat').style.color=repeat?'var(--blue2)':''};
+ $('playAll').onclick=()=>{if(songs.length)play(0)};
+ $('shuffle').onclick=$('bigShuffle').onclick=()=>{if(songs.length){const next=Math.floor(Math.random()*songs.length);play(next)}};
+ render();
+})();
 </script>
 </body></html>
