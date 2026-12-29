@@ -1,4 +1,4 @@
-const CACHE='noctune-shell-v3.3';
+const CACHE='noctune-shell-v3.4';
 const SHELL=['./','./index.html'];
 const TRANSFORMERS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL);try{const response=await fetch(TRANSFORMERS,{mode:'cors'});if(response.ok)await cache.put(TRANSFORMERS,response)}catch(e){}await self.skipWaiting()})()));
