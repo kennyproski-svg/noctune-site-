@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b12"><meta name="description" content="Noctune Web 3.4: escucha y organiza tu música directamente desde el navegador."><title>Noctune Web 3.4 — Música</title>
+<meta name="theme-color" content="#080b12"><meta name="description" content="Noctune Web 3.3: biblioteca, reproducción y personalización inspiradas en la última versión de Noctune."><title>Noctune Web 3.3 — Música</title>
 <style>
 :root{--bg:#080b12;--panel:#111722;--panel2:#171f2c;--line:#ffffff12;--muted:#8d98a9;--text:#f4f6fb;--blue:#2685f5;--blue2:#65b5ff}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--text);font:14px Roboto,Arial,system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
@@ -46,7 +46,7 @@ body.dynamic-bg .player-screen{background:linear-gradient(180deg,#101a2acc,#080b
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand">noct<span>une</span><small style="font-size:9px;letter-spacing:1px;color:#8d98a9;margin-left:7px;vertical-align:middle">WEB 3.2</small></div><div class="top-actions"><button class="settings-open" id="openSettings" aria-label="Configuración">⚙</button><div class="search-wrap"><span class="search-icon">⌕</span><input class="search" id="search" placeholder="Buscar música" aria-label="Buscar música" autocomplete="off"></div><a class="apk" href="https://github.com/kennyproski-svg/.Noctune/releases/download/m%C3%BAsica/Noctune-descargas.apk" target="_blank" rel="noopener">APK ↗</a></div></header>
+<header class="top"><div class="brand">noct<span>une</span><small style="font-size:9px;letter-spacing:1px;color:#8d98a9;margin-left:7px;vertical-align:middle">WEB 3.3</small></div><div class="top-actions"><button class="settings-open" id="openSettings" aria-label="Configuración">⚙</button><div class="search-wrap"><span class="search-icon">⌕</span><input class="search" id="search" placeholder="Buscar música" aria-label="Buscar música" autocomplete="off"></div><a class="apk" href="https://github.com/kennyproski-svg/.Noctune/releases/download/m%C3%BAsica/Noctune-descargas.apk" target="_blank" rel="noopener">APK ↗</a></div></header>
 <nav class="tabs"><button class="tab active" data-view="Canciones">Canciones</button><button class="tab" data-view="Escuchadas recientemente">Recientes</button><button class="tab" data-view="Favoritos">Favoritos</button><button class="tab" data-view="Playlists">Playlists</button><button class="tab" data-view="Carpetas">Carpetas</button><button class="tab" data-view="Álbumes">Álbumes</button><button class="tab" data-view="Artistas">Artistas</button></nav>
 <section class="tools"><div class="tool-left"><button class="tool" id="playAll" title="Reproducir todo">▷</button><button class="tool" id="shuffle" title="Aleatorio">⤨</button></div><div class="tool-right"><button class="tool" id="sortBtn" title="Ordenar">⇅</button><button class="add" id="add">＋ Añadir música</button><button class="tool" id="addFolder" title="Añadir carpeta">▰</button><span class="tool-label" id="count">0 canciones</span></div></section>
 <main class="library" id="songlist"><div class="empty"><div class="note">♫</div>Tu biblioteca está vacía.<button id="emptyAdd">Añadir canciones</button></div></main>
@@ -169,7 +169,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){navigator.servi
 </script>
 
 <script>
-/* Noctune Web 3.4 — adaptación de biblioteca y controles del APK al navegador */
+/* Noctune Web 3.3 — adaptación de la biblioteca y funciones de Noctune al navegador */
 (()=>{
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
